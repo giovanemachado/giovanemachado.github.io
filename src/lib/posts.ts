@@ -10,6 +10,10 @@ const LANG_FILE: Record<string, Lang> = {
 // posts and re-enable the "my games" section.
 export const GAMES_ENABLED = false;
 
+// The sidebar "blogs" box lists the most recent posts. Set to false to hide
+// only that box; the posts themselves and the /posts/ archive stay live.
+export const BLOGS_ENABLED = false;
+
 export type PostEntry = CollectionEntry<'posts'>;
 
 export interface PostSummary {
