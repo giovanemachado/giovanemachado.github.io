@@ -42,6 +42,10 @@ Static personal site built with Astro and deployed to GitHub Pages. The build ou
 - The sidebar "my games" box only renders when `myGames.length > 0`, so it disappears while games are disabled.
 - The `/my-games/` archive pages, `GameArchiveContent.astro`, and `src/data/games.ts` were removed while disabled. To re-enable: set `GAMES_ENABLED = true` and restore those files; the sidebar box and game post pages return automatically.
 
+## Sidebar
+
+- `Sidebar.astro` renders the contact, blogs, games, books and watched boxes. The blogs box is gated by `BLOGS_ENABLED = false` in `src/lib/posts.ts`: posts and `/posts/` archives stay live, only the sidebar box disappears. Set the flag to `true` to restore it.
+
 ## Client JavaScript
 
 - The only shipped JS is the inline `is:inline` script in `DogBanner.astro`, used on the two home pages to rotate the dog image via `localStorage.dogCounter`.

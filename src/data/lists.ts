@@ -37,6 +37,7 @@ export const LISTS = {
     ['plague tale 3', 3],
     ['pubg', 3],
     ['r6 siege', 3],
+    ['rdr', 3],
     ['RE7', 3],
     ['sea of thieves', 3],
     ['tf2', 3],
@@ -53,7 +54,6 @@ export const LISTS = {
     ['wolfstein new order', 2],
     ['bf2042', 1],
     ['phasmophobia', 1],
-    ['rdr', 1],
     ['RE8', 1],
     ['ryse son of rome', 1],
   ],
@@ -73,8 +73,17 @@ export const LISTS = {
   watched: [
     ['the bear', 5],
     ['nemo 1, 2', 5],
+    ['narnia 1, 2, 3', 5],
+    ['b99', 5],
     ['paw patrol 1, 2, 3', 4],
+    ['lost', 4],
+    ['1917', 4],
+    ['pacific rim', 4],
+    ['severance', 4],
     ['got', 3],
+    ['nobody', 3],
+    ['lord of the rings', 3],
+    ['hobbit', 2],
   ],
 } satisfies Record<string, RatedItem[]>;
 
