@@ -1,7 +1,7 @@
 ---
 import { itemsFor } from '@/data/lists';
 import { t, type Lang } from '@/i18n';
-import { archivePath, BLOGS_ENABLED, gamesArchivePath, postPath, recentGamesFor, recentPostsFor, topItems } from '@/lib/posts';
+import { archivePath, BLOGS_ENABLED, gamesArchivePath, postPath, recentGamesFor, SIDEBAR_LIMIT, sidebarPostsFor, topItems } from '@/lib/posts';
 import StarList from './StarList.astro';
 
 interface Props {
@@ -9,11 +9,16 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const recent = BLOGS_ENABLED ? (await recentPostsFor(lang)).slice(0, 5) : [];
-const myGames = (await recentGamesFor(lang)).slice(0, 5);
-const playedGames = topItems(itemsFor('games-i-ve-played'));
-const books = topItems(itemsFor('books'));
-const watched = topItems(itemsFor('watched'));
+const visiblePosts = BLOGS_ENABLED ? await sidebarPostsFor(lang) : [];
+const recent = visiblePosts.slice(0, SIDEBAR_LIMIT);
+const allMyGames = await recentGamesFor(lang);
+const myGames = allMyGames.slice(0, SIDEBAR_LIMIT);
+const allPlayedGames = itemsFor('games-i-ve-played');
+const playedGames = topItems(allPlayedGames);
+const allBooks = itemsFor('books');
+const books = topItems(allBooks);
+const allWatched = itemsFor('watched');
+const watched = topItems(allWatched);
 const more = t(lang, 'more');
 ---
 
@@ -29,15 +34,17 @@ const more = t(lang, 'more');
         </div>
     </div>
 
-    {BLOGS_ENABLED && (
+    {recent.length > 0 && (
         <div class="border border-dashed border-neutral-400 p-3">
-            <span class="font-bold">{t(lang, 'blogs')}</span>
+            <span class="font-bold">{t(lang, 'posts')}</span>
             <div>
                 <ul>
                     {recent.map((post) => (
                         <li>* <a class="underline" href={postPath(lang, post.slug)}>{post.entry.data.title}</a></li>
                     ))}
-                    <li>* <a class="underline" href={archivePath(lang)}>{more}</a></li>
+                    {visiblePosts.length > SIDEBAR_LIMIT && (
+                        <li>* <a class="underline" href={archivePath(lang)}>{more}</a></li>
+                    )}
                 </ul>
             </div>
         </div>
@@ -51,7 +58,9 @@ const more = t(lang, 'more');
                     {myGames.map((game) => (
                         <li>* <a class="underline" href={postPath(lang, game.slug)}>{game.entry.data.title}</a></li>
                     ))}
-                    <li>* <a class="underline" href={gamesArchivePath(lang)}>{more}</a></li>
+                    {allMyGames.length > SIDEBAR_LIMIT && (
+                        <li>* <a class="underline" href={gamesArchivePath(lang)}>{more}</a></li>
+                    )}
                 </ul>
             </div>
         </div>
@@ -60,21 +69,21 @@ const more = t(lang, 'more');
     <div class="border border-dashed border-neutral-400 p-3">
         <span class="font-bold">{t(lang, 'games')}</span>
         <div>
-            <StarList items={playedGames} lang={lang} moreHref={postPath(lang, 'games-i-ve-played')} moreLabel={more} />
+            <StarList items={playedGames} lang={lang} moreHref={allPlayedGames.length > SIDEBAR_LIMIT ? postPath(lang, 'games-i-ve-played') : undefined} moreLabel={more} />
         </div>
     </div>
 
     <div class="border border-dashed border-neutral-400 p-3">
         <span class="font-bold">{t(lang, 'books')}</span>
         <div>
-            <StarList items={books} lang={lang} moreHref={postPath(lang, 'books')} moreLabel={more} />
+            <StarList items={books} lang={lang} moreHref={allBooks.length > SIDEBAR_LIMIT ? postPath(lang, 'books') : undefined} moreLabel={more} />
         </div>
     </div>
 
     <div class="border border-dashed border-neutral-400 p-3">
         <span class="font-bold">{t(lang, 'watched')}</span>
         <div>
-            <StarList items={watched} lang={lang} moreHref={postPath(lang, 'watched')} moreLabel={more} />
+            <StarList items={watched} lang={lang} moreHref={allWatched.length > SIDEBAR_LIMIT ? postPath(lang, 'watched') : undefined} moreLabel={more} />
         </div>
     </div>
 </aside>

@@ -16,7 +16,7 @@ Static personal site built with Astro and deployed to GitHub Pages. The build ou
 
 ### blog
 
-The home pages have no posts list in the main column — posts live in the sidebar `blogs` box. The sidebar shows the 5 most recent posts and links to the archive. Portuguese lives at `/posts/` and English at `/en/posts/`.
+The home pages have no posts list in the main column — posts live in the sidebar `posts` box. The sidebar shows up to 3 recent posts and links to the archive only when there are more than 3. Portuguese lives at `/posts/` and English at `/en/posts/`.
 
 Each post is a folder under `src/content/posts/<slug>/` with two Markdown files, one per language:
 
@@ -38,13 +38,14 @@ Text of the post in Markdown.
 ```
 
 - `title`, `date` are required.
+- `sidebar` is optional and defaults to `true`. Set `sidebar: false` to hide the post from the sidebar `posts` box only; its page and archive entries stay live.
 - `slug` and language come from the path: `my-post/pt.md` → `/posts/my-post/`, `my-post/en.md` → `/en/posts/my-post/`.
 
 #### rated lists
 
 The rated lists (`books`, `games-i-ve-played`, `watched`) keep their entries in one place: `src/data/lists.ts`, keyed by post slug. Write each entry once there — both languages read the same list, so you no longer duplicate it in `pt.md` and `en.md`.
 
-- Entries are shown in file order; there is no automatic sorting. Put your highest-rated entries first, because the sidebar shows the first 5.
+- Entries are shown in file order; there is no automatic sorting. Put your highest-rated entries first, because the sidebar shows the first 3.
 - The Markdown files for a list only hold the per-language `title` and prose.
 - A regular post can still define an inline `items:` array in its frontmatter; it is only used when the slug is not in `src/data/lists.ts`.
 - The rated-list posts are `src/content/posts/games-i-ve-played/`, `src/content/posts/books/`, and `src/content/posts/watched/`.
@@ -89,7 +90,7 @@ To re-enable:
 
 #### disable the blog
 
-1. Remove the `blogs` box from `src/components/Sidebar.astro`.
+1. Remove the `posts` box from `src/components/Sidebar.astro`.
 2. Remove `src/pages/posts/` and `src/pages/en/posts/`.
 3. Rebuild and check both languages.
 

@@ -2,7 +2,7 @@
 import BaseLayout from '@/components/BaseLayout.astro';
 import PostView from '@/components/PostView.astro';
 import { itemsFor } from '@/data/lists';
-import type { Lang } from '@/i18n';
+import { t, type Lang } from '@/i18n';
 import { postsFor } from '@/lib/posts';
 import { render, type CollectionEntry } from 'astro:content';
 
@@ -21,9 +21,13 @@ const lang: Lang = 'pt-br';
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const slug = entry.id.split('/')[0];
+const description =
+  entry.data.description ||
+  entry.body.split('\n').map((line) => line.trim()).find((line) => line.length > 0) ||
+  t(lang, 'description');
 ---
 
-<BaseLayout lang={lang} title={`${entry.data.title} - giovane machado`} altHref={`/en/posts/${slug}/`}>
+<BaseLayout lang={lang} title={`${entry.data.title} - giovane machado`} altHref={`/en/posts/${slug}/`} description={description} type="article">
     <PostView title={entry.data.title} date={entry.data.date} items={itemsFor(slug) ?? entry.data.items} embed={entry.data.embed} lang={lang}>
         <Content />
     </PostView>

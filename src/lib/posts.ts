@@ -10,9 +10,12 @@ const LANG_FILE: Record<string, Lang> = {
 // posts and re-enable the "my games" section.
 export const GAMES_ENABLED = false;
 
-// The sidebar "blogs" box lists the most recent posts. Set to false to hide
+// The sidebar "posts" box lists the most recent posts. Set to false to hide
 // only that box; the posts themselves and the /posts/ archive stay live.
-export const BLOGS_ENABLED = false;
+export const BLOGS_ENABLED = true;
+
+// Number of entries shown in each sidebar list before the "see full list" link.
+export const SIDEBAR_LIMIT = 3;
 
 export type PostEntry = CollectionEntry<'posts'>;
 
@@ -43,6 +46,11 @@ export const recentPostsFor = async (lang: Lang): Promise<PostSummary[]> =>
       a.slug.localeCompare(b.slug),
   );
 
+// Recent posts eligible for the sidebar "posts" box. Individual posts can opt
+// out with `sidebar: false` without leaving the archive or their own route.
+export const sidebarPostsFor = async (lang: Lang): Promise<PostSummary[]> =>
+  (await recentPostsFor(lang)).filter((post) => post.entry.data.sidebar !== false);
+
 export const gamesFor = async (lang: Lang): Promise<PostSummary[]> =>
   (await postsFor(lang)).filter((post) => post.entry.data.type === 'game');
 
@@ -66,5 +74,5 @@ export const gamesArchivePath = (lang: Lang): string =>
 // Items are stored in display order; the sidebar just takes the first few.
 export const topItems = (
   items: [string, number][] | undefined,
-  count = 5,
+  count = SIDEBAR_LIMIT,
 ): [string, number][] => (items ?? []).slice(0, count);

@@ -12,14 +12,14 @@ Static personal site built with Astro and deployed to GitHub Pages. The build ou
   - `en/posts/index.astro` — en-us archive (`/en/posts/`).
   - `en/posts/[slug].astro` — en-us posts (`/en/posts/<slug>/`).
   - `404.astro` — static bilingual 404.
-- `src/content.config.ts` — Astro content collection `posts`, loaded from `src/content/posts/**/*.md`. Schema: `title` (string), `date` (string), `items` (`[title, rating][]`, optional), `type` (`'post' | 'game'`, default `'post'`), `embed` (string, optional).
+- `src/content.config.ts` — Astro content collection `posts`, loaded from `src/content/posts/**/*.md`. Schema: `title` (string), `date` (string), `items` (`[title, rating][]`, optional), `type` (`'post' | 'game'`, default `'post'`), `embed` (string, optional), `sidebar` (boolean, default `true`; set `false` to hide a post from the sidebar posts box only).
 - `src/content/posts/<slug>/{pt,en}.md` — one Markdown file per post per language. `slug` and language are derived from the path (`games-i-ve-played/pt.md` → slug `games-i-ve-played`, lang `pt-br`). The Markdown body is the post content. A post with `type: game` and `embed` renders a responsive iframe above the body. Rated lists do not put `items` in these files; see `src/data/lists.ts`.
-- `src/lib/posts.ts` — `postsFor(lang)`, `recentPostsFor(lang)`, `postPath()`, `archivePath()`, `topItems()`, plus the game helpers `gamesFor()`, `recentGamesFor()`, `gamesArchivePath()` and the `GAMES_ENABLED` flag. No star sorting: entries are displayed in file order and the sidebar takes the first 5.
+- `src/lib/posts.ts` — `postsFor(lang)`, `recentPostsFor(lang)`, `sidebarPostsFor(lang)`, `postPath()`, `archivePath()`, `topItems()`, plus the game helpers `gamesFor()`, `recentGamesFor()`, `gamesArchivePath()`, `SIDEBAR_LIMIT = 3`, and flags `GAMES_ENABLED` and `BLOGS_ENABLED`. No star sorting: entries are displayed in file order and the sidebar takes the first 3.
 - `src/data/lists.ts` — single source of truth for the rated lists (`books`, `games-i-ve-played`, `watched`), keyed by post slug, plus `itemsFor(slug)`. Both languages read the same entries, so lists are not duplicated in the Markdown files. Inline `items` in a post's frontmatter is still supported as a fallback.
 - `src/data/archive.ts` — title/intro/date copy for the generated archive pages.
 - `src/i18n.ts` — `Lang` (`'pt-br' | 'en-us'`), the `STRINGS` copy table, `t()`, `isEn()`, `otherLang()`.
 - `src/components/` — `BaseLayout.astro` (head, header, sidebar, footer), `Header.astro`, `Sidebar.astro`, `StarList.astro`, `PostView.astro`, `ArchiveContent.astro`, `HomeContent.astro`, `DogBanner.astro`.
-- `src/styles/global.css` — Tailwind directives + hand-editable body background. Never hand-edit generated CSS.
+- `src/styles/global.css` — Tailwind directives, site-wide `text-transform: lowercase` safety net, and hand-editable body background. Never hand-edit generated CSS.
 - `public/assets/` — images served at `/assets/...`.
 - `.github/workflows/deploy.yml` — builds and deploys `dist/` to GitHub Pages on push to `main`.
 
@@ -44,7 +44,7 @@ Static personal site built with Astro and deployed to GitHub Pages. The build ou
 
 ## Sidebar
 
-- `Sidebar.astro` renders the contact, blogs, games, books and watched boxes. The blogs box is gated by `BLOGS_ENABLED = false` in `src/lib/posts.ts`: posts and `/posts/` archives stay live, only the sidebar box disappears. Set the flag to `true` to restore it.
+- `Sidebar.astro` renders the contact, posts, games, books and watched boxes. Each list shows at most `SIDEBAR_LIMIT = 3` entries and only renders its "see full list" link when more entries exist. The posts box is gated by `BLOGS_ENABLED = false` in `src/lib/posts.ts`: posts and `/posts/` archives stay live, only the sidebar box disappears. Set the flag to `true` to restore it. Individual posts can opt out of the posts box with `sidebar: false` in frontmatter.
 
 ## Client JavaScript
 
@@ -70,6 +70,12 @@ python3 -m http.server -d dist
 ```
 
 Check `/`, `/en/`, `/posts/`, `/en/posts/`, one post in each language, both language toggles, and the dog rotation across reloads. `find dist -name '*.js'` should return nothing (the dog script is inline). While `GAMES_ENABLED` is false, confirm there are no game links, no `/my-games/` routes, and no `/posts/contact-at-6-oclock/` routes in `dist/`.
+
+## Lowercase
+
+- All user-facing text must be authored in lowercase: titles, headings, body copy, list entries, nav/labels, buttons, placeholders, alt text, aria labels, and metadata.
+- The `text-transform: lowercase` rule in `src/styles/global.css` is only a visual safety net; fix the source text instead of relying on CSS. It does not affect source, copied text, or HTML attributes like `title` and `alt`.
+- Leave code, identifiers, imports, file names, URLs, and technical attributes (`lang`, `hreflang`, `aria-current`, etc.) untouched.
 
 ## Notes
 
