@@ -2,18 +2,30 @@
 import '@/styles/global.css';
 import Header from './Header.astro';
 import Sidebar from './Sidebar.astro';
-import type { Lang } from '@/i18n';
+import { t, type Lang } from '@/i18n';
 
 interface Props {
   lang: Lang;
   title: string;
   altHref: string;
+  description?: string;
+  type?: 'website' | 'article';
 }
 
-const { lang, title, altHref } = Astro.props;
+const {
+  lang,
+  title,
+  altHref,
+  description = t(lang, 'description'),
+  type = 'website',
+} = Astro.props;
 const htmlLang = lang === 'en-us' ? 'en-US' : 'pt-BR';
 const altLang = lang === 'en-us' ? 'pt-BR' : 'en-US';
+const ogLocale = lang === 'en-us' ? 'en_US' : 'pt_BR';
+const altOgLocale = lang === 'en-us' ? 'pt_BR' : 'en_US';
 const currentPath = Astro.url.pathname;
+const canonicalUrl = new URL(currentPath, Astro.site);
+const imageUrl = new URL('/assets/og.jpg', Astro.site);
 const ptHref = lang === 'pt-br' ? currentPath : altHref;
 const enHref = lang === 'en-us' ? currentPath : altHref;
 ---
@@ -24,9 +36,24 @@ const enHref = lang === 'en-us' ? currentPath : altHref;
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="icon" type="image/x-icon" href="/assets/favicon.png" />
+        <link rel="canonical" href={canonicalUrl} />
         <link rel="alternate" hreflang={htmlLang} href={currentPath} />
         <link rel="alternate" hreflang={altLang} href={altHref} />
         <title>{title}</title>
+        <meta name="description" content={description} />
+        <meta property="og:type" content={type} />
+        <meta property="og:site_name" content="giovane machado" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:locale" content={ogLocale} />
+        <meta property="og:locale:alternate" content={altOgLocale} />
+        <meta property="og:image" content={imageUrl} />
+        <meta property="og:image:alt" content="um dos meus cachorrinhos / one of my dogs" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={imageUrl} />
     </head>
 
     <body>

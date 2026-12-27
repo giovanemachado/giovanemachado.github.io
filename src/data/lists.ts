@@ -19,7 +19,7 @@ export const LISTS = {
     ['gta v', 4],
     ['hellblade', 4],
     ['hf2', 4],
-    ['LOL', 4],
+    ['lol', 4],
     ['plague tale 1', 4],
     ['plague tale 2', 4],
     ['a way out', 3],

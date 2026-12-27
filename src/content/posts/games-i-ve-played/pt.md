@@ -1,6 +1,7 @@
 ---
 title: jogos que já joguei
 date: "2026-10-14"
+sidebar: false
 ---
 
 minha lista completa de jogos, ordenada por nota e em construção
